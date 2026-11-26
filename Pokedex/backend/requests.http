@@ -1,0 +1,84 @@
+### Pokédex API — exemplos de requisições
+### VS Code (extensão REST Client) ou IntelliJ (HTTP Client): clique em "Send Request".
+
+@baseUrl = http://localhost:8080/api
+
+### Lista todos os Pokémon
+GET {{baseUrl}}/pokemons
+
+### Filtra por nome (contém, sem diferenciar maiúsculas)
+GET {{baseUrl}}/pokemons?name=char
+
+### Filtra por tipo
+GET {{baseUrl}}/pokemons?type=Fire
+
+### Filtra por nome e tipo
+GET {{baseUrl}}/pokemons?name=saur&type=Poison
+
+### Busca um Pokémon
+GET {{baseUrl}}/pokemons/25
+
+### Pokémon inexistente (404)
+GET {{baseUrl}}/pokemons/9999
+
+### Cadastra um Pokémon (o id é gerado pela API: maior id + 1)
+POST {{baseUrl}}/pokemons
+Content-Type: application/json
+
+{
+  "name": "Chikorita",
+  "stats": {
+    "hp": 45,
+    "attack": 49,
+    "defense": 65,
+    "specialAttack": 49,
+    "specialDefense": 65,
+    "speed": 45
+  },
+  "types": [
+    { "id": 4, "name": "Grass" }
+  ]
+}
+
+### Cadastro inválido (400: atributo fora de 1..255 e sem tipos)
+POST {{baseUrl}}/pokemons
+Content-Type: application/json
+
+{
+  "name": "Invalido",
+  "stats": { "hp": 0, "attack": 300, "defense": 10, "specialAttack": 10, "specialDefense": 10, "speed": 10 },
+  "types": []
+}
+
+### Atualiza um Pokémon
+PUT {{baseUrl}}/pokemons/152
+Content-Type: application/json
+
+{
+  "id": 152,
+  "name": "Chikorita",
+  "stats": {
+    "hp": 50,
+    "attack": 49,
+    "defense": 65,
+    "specialAttack": 49,
+    "specialDefense": 65,
+    "speed": 50
+  },
+  "types": [
+    { "id": 4, "name": "Grass" },
+    { "id": 1, "name": "Normal" }
+  ]
+}
+
+### Exclui um Pokémon (204)
+DELETE {{baseUrl}}/pokemons/152
+
+### Lista os tipos
+GET {{baseUrl}}/types
+
+### Lista os treinadores
+GET {{baseUrl}}/trainers
+
+### Time de um treinador (1 = Ash)
+GET {{baseUrl}}/trainers/1/pokemons

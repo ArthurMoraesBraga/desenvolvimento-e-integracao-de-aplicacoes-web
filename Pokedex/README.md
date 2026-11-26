@@ -45,12 +45,17 @@ Pokedex/
 ├─ backend/                        # API Spring Boot + MongoDB
 │  ├─ pom.xml
 │  ├─ mvnw / mvnw.cmd              # Maven Wrapper (não precisa instalar o Maven)
+│  ├─ requests.http                # exemplos de todas as rotas
 │  ├─ .env.example                 # modelo da variável MONGODB_URI
 │  └─ src/main/
 │     ├─ java/com/example/pokedex/
 │     │  ├─ PokedexApiApplication.java
+│     │  ├─ config/                # CorsConfig (libera o frontend)
+│     │  ├─ controller/            # PokemonController, TypeController, TrainerController
+│     │  ├─ exception/             # ApiError + GlobalExceptionHandler
 │     │  ├─ model/                 # Pokemon, Stats, TypeRef, PokemonType, Trainer
 │     │  ├─ repository/            # repositórios Spring Data MongoDB
+│     │  ├─ service/               # regras do CRUD (PokemonService, TrainerService)
 │     │  └─ seed/                  # DatabaseSeeder + SqlScriptParser
 │     └─ resources/
 │        ├─ application.properties
@@ -219,6 +224,13 @@ cd backend
 
 A API sobe em `http://localhost:8080/api`.
 
+O CORS libera por padrão `http://localhost:5173` e `http://127.0.0.1:5173`
+(o Vite). Para outra origem, defina `CORS_ALLOWED_ORIGINS` (separadas por
+vírgula) antes de subir o backend.
+
+Os testes (`./mvnw test`) não precisam de MongoDB: testam o parser do script
+SQL e as regras do CRUD com repositórios simulados.
+
 **Seed automático:** na primeira execução, se a coleção `pokemons` estiver
 vazia, o `DatabaseSeeder` lê o `Script_Pokedex.sql` e cria as coleções
 `types` (18 tipos), `pokemons` (151, com os tipos embutidos) e `trainers`
@@ -256,14 +268,15 @@ URL base: `http://localhost:8080/api`
 | GET | `/pokemons?name=pika` | Filtra por nome (contém, sem diferenciar maiúsculas) | — | `200` + lista |
 | GET | `/pokemons?type=Fire` | Filtra pelo nome do tipo | — | `200` + lista |
 | GET | `/pokemons/{id}` | Busca um Pokémon | — | `200` ou `404` |
-| POST | `/pokemons` | Cadastra um Pokémon | Pokémon (ex. 1) | `201` ou `400` |
-| PUT | `/pokemons/{id}` | Atualiza um Pokémon | Pokémon (ex. 2) | `200`, `400` ou `404` |
+| POST | `/pokemons` | Cadastra um Pokémon | Pokémon (ex. 1) | `201`, `400` ou `409` |
+| PUT | `/pokemons/{id}` | Atualiza um Pokémon | Pokémon (ex. 2) | `200`, `400`, `404` ou `409` |
 | DELETE | `/pokemons/{id}` | Exclui um Pokémon | — | `204` ou `404` |
 | GET | `/types` | Lista os tipos | — | `200` + lista |
 | GET | `/trainers` | Lista os treinadores (com `pokemonIds`) | — | `200` + lista |
 | GET | `/trainers/{id}/pokemons` | Pokémon do time de um treinador | — | `200` ou `404` |
 
-**Exemplo 1: `POST /api/pokemons`.** O `id` é definido pela API.
+**Exemplo 1: `POST /api/pokemons`.** Sem `id` no corpo, a API usa o maior id
+existente + 1 (o primeiro cadastro vira o 152).
 
 ```json
 {
@@ -302,9 +315,15 @@ URL base: `http://localhost:8080/api`
 }
 ```
 
-Regras de validação: `name` obrigatório, cada atributo entre 1 e 255 e pelo
-menos um tipo em `types`. O formulário do frontend permite escolher 1 ou 2
-tipos.
+Regras de validação:
+
+- `name` obrigatório e único, sem diferenciar maiúsculas (repetido → `409`);
+- cada atributo entre 1 e 255 (`400`);
+- 1 ou 2 tipos, todos existentes em `types` (`400`). O `name` do tipo é
+  sempre lido do catálogo, então basta mandar o `id`;
+- no `PUT`, o `id` do corpo, se vier, tem que ser igual ao da URL (`400`).
+
+O `DELETE` também tira o Pokémon do `pokemonIds` dos treinadores.
 
 **Formato dos erros** (exemplo de um `404`):
 
