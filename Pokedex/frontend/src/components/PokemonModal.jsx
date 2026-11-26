@@ -8,6 +8,7 @@ import {
   formatDexNumber,
   getTotalStats,
   getRelatedPokemon,
+  handleImageError,
 } from '../utils/pokemon.js'
 import './PokemonModal.css'
 
@@ -20,8 +21,10 @@ import './PokemonModal.css'
  * - allPokemon: lista completa, usada para calcular os relacionados
  * - onClose: callback para fechar o modal
  * - onSelect: callback(pokemon) para abrir outro Pokémon a partir dos relacionados
+ * - onEdit: callback(pokemon) opcional; exibe o botão "Editar"
+ * - onDelete: callback(pokemon) opcional; exibe o botão "Excluir"
  */
-function PokemonModal({ pokemon, allPokemon, onClose, onSelect }) {
+function PokemonModal({ pokemon, allPokemon, onClose, onSelect, onEdit, onDelete }) {
   // Fecha com a tecla Esc e trava o scroll do fundo enquanto aberto.
   useEffect(() => {
     if (!pokemon) return
@@ -70,13 +73,13 @@ function PokemonModal({ pokemon, allPokemon, onClose, onSelect }) {
         >
           <span className="modal-dex">{formatDexNumber(pokemon.id)}</span>
           <img
+            // key: recria a <img> ao navegar entre Pokémon, zerando o fallback.
+            key={pokemon.id}
             className="modal-artwork"
             src={getArtworkUrl(pokemon.id)}
             alt={pokemon.name}
-            onError={(e) => {
-              // Fallback para o sprite pequeno se a arte oficial não existir.
-              e.currentTarget.src = getSpriteUrl(pokemon.id)
-            }}
+            // Fallback: arte oficial -> sprite pequeno -> imagem padrão.
+            onError={(e) => handleImageError(e, getSpriteUrl(pokemon.id))}
           />
           <h2 className="modal-name">{pokemon.name}</h2>
           <ul className="modal-types">
@@ -115,6 +118,29 @@ function PokemonModal({ pokemon, allPokemon, onClose, onSelect }) {
           </div>
         </section>
 
+        {(onEdit || onDelete) && (
+          <div className="modal-actions">
+            {onEdit && (
+              <button
+                type="button"
+                className="modal-action edit"
+                onClick={() => onEdit(pokemon)}
+              >
+                ✏️ Editar
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                className="modal-action delete"
+                onClick={() => onDelete(pokemon)}
+              >
+                🗑️ Excluir
+              </button>
+            )}
+          </div>
+        )}
+
         {related.length > 0 && (
           <section className="modal-related" aria-label="Pokémon relacionados">
             <h3>Pokémon relacionados</h3>
@@ -130,6 +156,7 @@ function PokemonModal({ pokemon, allPokemon, onClose, onSelect }) {
                     src={getSpriteUrl(rel.id)}
                     alt={rel.name}
                     loading="lazy"
+                    onError={handleImageError}
                   />
                   <span>{rel.name}</span>
                 </button>

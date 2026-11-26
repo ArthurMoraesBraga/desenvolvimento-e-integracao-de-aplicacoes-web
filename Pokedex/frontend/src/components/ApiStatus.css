@@ -1,0 +1,31 @@
+/* Mesmo visual dos estados da página de Favoritos. */
+.api-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--muted);
+}
+
+.api-status-error p {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.api-status-error button {
+  margin-top: 12px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dc2626, #b91c1c);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.api-status-error button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}

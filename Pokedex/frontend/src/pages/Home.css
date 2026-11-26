@@ -1,0 +1,35 @@
+.new-pokemon-btn {
+  margin-top: 12px;
+  margin-left: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dc2626, #b91c1c);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.new-pokemon-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.home-message {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.home-message.success {
+  background: rgba(120, 200, 80, 0.15);
+  border: 2px solid #78c850;
+  color: var(--text);
+}
+
+.home-message.error {
+  background: rgba(220, 38, 38, 0.12);
+  border: 2px solid #dc2626;
+  color: #dc2626;
+}

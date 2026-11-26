@@ -1,6 +1,11 @@
+	import {
+	getArtworkUrl,
+	getSpriteUrl,
+	handleImageError,
+	} from '../utils/pokemon.js'
 	import './PokemonCard.css'
 
-	export const STATS = [
+	const STATS = [
 	['hp', 'HP'],
 	['attack', 'ATK'],
 	['defense', 'DEF'],
@@ -8,13 +13,6 @@
 	['specialDefense', 'SP.DEF'],
 	['speed', 'SPD'],
 	]
-
-	const SPRITES =
-	'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
-
-	export function pokemonImage(id) {
-	return `${SPRITES}/other/official-artwork/${id}.png`
-	}
 
 	export function TypeBadge({ name }) {
 	return (
@@ -59,13 +57,10 @@
 		)}
 
 		<img
-			src={pokemonImage(pokemon.id)}
+			src={getArtworkUrl(pokemon.id)}
 			alt={pokemon.name}
 			loading="lazy"
-			onError={(e) => {
-			e.currentTarget.onerror = null
-			e.currentTarget.src = `${SPRITES}/${pokemon.id}.png`
-			}}
+			onError={(e) => handleImageError(e, getSpriteUrl(pokemon.id))}
 		/>
 
 		<h3>{pokemon.name}</h3>

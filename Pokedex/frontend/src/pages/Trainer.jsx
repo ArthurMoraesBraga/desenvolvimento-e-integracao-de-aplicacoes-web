@@ -1,43 +1,34 @@
-    import data from '../data/pokedex-data.json'
-    import { TypeBadge, pokemonImage } from '../components/PokemonCard'
+    import { useMemo } from 'react'
+    import { TypeBadge } from '../components/PokemonCard'
+    import ApiStatus from '../components/ApiStatus'
+    import useTrainers from '../hooks/useTrainers'
+    import {
+    getArtworkUrl,
+    getSpriteUrl,
+    handleImageError,
+    } from '../utils/pokemon.js'
     import './Trainer.css'
 
-    const trainers = data.trainers ?? []
-    const byId = new Map(data.pokemon.map((p) => [p.id, p]))
-    const byName = new Map(data.pokemon.map((p) => [p.name.toLowerCase(), p]))
+    export default function Trainers({ pokedex }) {
+    const { trainers, loading, error, reload } = useTrainers()
+    const byId = useMemo(
+        () => new Map(pokedex.pokemon.map((p) => [p.id, p])),
+        [pokedex.pokemon]
+    )
 
-    // --- ajuste aqui se o JSON usar outros nomes de campo ---
-    function getBadges(trainer) {
-    const b = trainer.badges ?? trainer.badgeCount ?? trainer.insignias ?? 0
-    return Array.isArray(b) ? b.length : b
-    }
-
-    function findPokemon(item) {
-    if (item && typeof item === 'object') {
+    if (pokedex.loading || pokedex.error || loading || error) {
         return (
-        byId.get(Number(item.pokemonId ?? item.id)) ??
-        byName.get(String(item.name ?? '').toLowerCase())
+        <ApiStatus
+            loading={pokedex.loading || loading}
+            error={pokedex.error ?? error}
+            onRetry={() => {
+            if (pokedex.error) pokedex.reload()
+            if (error) reload()
+            }}
+        />
         )
     }
-    return byId.get(Number(item)) ?? byName.get(String(item).toLowerCase())
-    }
 
-    function getTeam(trainer) {
-    const raw =
-        trainer.pokemon ?? trainer.pokemons ?? trainer.pokemonIds ?? trainer.team
-    if (raw) return raw.map(findPokemon).filter(Boolean)
-
-    // relação em lista separada (trainerId -> pokemonId)
-    const rel =
-        data.trainerPokemon ?? data.trainer_pokemon ?? data.relations ?? []
-    return rel
-        .filter((r) => r.trainerId === trainer.id)
-        .map((r) => findPokemon(r.pokemonId ?? r.pokemon))
-        .filter(Boolean)
-    }
-    // --------------------------------------------------------
-
-    export default function Trainers() {
     if (trainers.length === 0) {
         return <p className="trainers-empty">Nenhum treinador encontrado nos dados.</p>
     }
@@ -48,21 +39,32 @@
 
         <div className="trainers-grid">
             {trainers.map((trainer) => {
-            const team = getTeam(trainer)
+            // pokemonIds vem da API; ids de Pokémon excluídos são ignorados.
+            const team = (trainer.pokemonIds ?? [])
+                .map((id) => byId.get(id))
+                .filter(Boolean)
             return (
-                <article key={trainer.id ?? trainer.name} className="trainer-card">
+                <article key={trainer.id} className="trainer-card">
                 <header>
                     <h3>{trainer.name}</h3>
-                    <span className="trainer-badges">🏅 {getBadges(trainer)}</span>
+                    <span className="trainer-badges">🏅 {trainer.badges ?? 0}</span>
                 </header>
 
                 {team.length === 0 ? (
                     <p className="trainer-none">Sem Pokémon registrados.</p>
                 ) : (
                     <ul className="trainer-team">
-                    {team.map((p) => (
-                        <li key={p.id} title={p.types.map((t) => t.name).join(' / ')}>
-                        <img src={pokemonImage(p.id)} alt={p.name} loading="lazy" />
+                    {team.map((p, index) => (
+                        <li
+                        key={`${p.id}-${index}`}
+                        title={p.types.map((t) => t.name).join(' / ')}
+                        >
+                        <img
+                            src={getArtworkUrl(p.id)}
+                            alt={p.name}
+                            loading="lazy"
+                            onError={(e) => handleImageError(e, getSpriteUrl(p.id))}
+                        />
                         <span>{p.name}</span>
                         <div>
                             {p.types.map((t) => (

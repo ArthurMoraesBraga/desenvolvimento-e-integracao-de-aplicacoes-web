@@ -10,8 +10,8 @@ import { supabase } from '../lib/supabaseClient'
 //   );
 //
 // As políticas de RLS liberam select/insert/delete público (ver README).
-// O nome do Pokémon não é guardado aqui: ele vem do pokedex-data.json
-// (ou da tabela public.pokemons) a partir do pokemon_id.
+// O nome do Pokémon não é guardado aqui: ele vem da API Spring Boot
+// (GET /api/pokemons) a partir do pokemon_id.
 
 const TABLE = 'favorites'
 

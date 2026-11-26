@@ -4,12 +4,15 @@ import Home from './pages/Home'
 import Trainers from './pages/Trainer'
 import Favorites from './pages/Favorites'
 import useFavorites from './hooks/useFavorites'
+import usePokedex from './hooks/usePokedex'
 import './App.css'
 
 export default function App() {
   const [page, setPage] = useState('home')
   const [dark, setDark] = useState(true)
   const favorites = useFavorites()
+  // Pokémon e tipos são carregados da API uma única vez e repassados às páginas.
+  const pokedex = usePokedex()
 
   return (
     <div className={`app ${dark ? 'dark' : 'light'}`}>
@@ -21,10 +24,14 @@ export default function App() {
         favoritesCount={favorites.ids.size}
       />
       <main className="app-main">
-        {page === 'home' && <Home favorites={favorites} />}
-        {page === 'trainers' && <Trainers />}
+        {page === 'home' && <Home favorites={favorites} pokedex={pokedex} />}
+        {page === 'trainers' && <Trainers pokedex={pokedex} />}
         {page === 'favorites' && (
-          <Favorites favorites={favorites} onNavigateHome={() => setPage('home')} />
+          <Favorites
+            favorites={favorites}
+            pokedex={pokedex}
+            onNavigateHome={() => setPage('home')}
+          />
         )}
       </main>
     </div>

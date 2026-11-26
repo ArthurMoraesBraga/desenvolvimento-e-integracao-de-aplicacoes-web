@@ -1,18 +1,31 @@
 import { useMemo, useState } from 'react'
-import data from '../data/pokedex-data.json'
 import PokemonList from '../components/PokemonList'
 import PokemonDetails from '../components/PokemonModal'
+import ApiStatus from '../components/ApiStatus'
 import './Favorites.css'
 
-export default function Favorites({ favorites, onNavigateHome }) {
+export default function Favorites({ favorites, pokedex, onNavigateHome }) {
   const [selected, setSelected] = useState(null)
   const { ids, isFavorite, toggleFavorite, loading, error, reload } = favorites
+  const { pokemon: allPokemon } = pokedex
 
-  // Mapeia os ids favoritados de volta para os objetos completos do JSON.
+  // Mapeia os ids favoritados (Supabase) para os Pokémon vindos da API.
   const favoritePokemon = useMemo(
-    () => data.pokemon.filter((p) => ids.has(p.id)),
-    [ids]
+    () => allPokemon.filter((p) => ids.has(p.id)),
+    [allPokemon, ids]
   )
+
+  if (pokedex.loading || pokedex.error) {
+    return (
+      <div className="favorites">
+        <ApiStatus
+          loading={pokedex.loading}
+          error={pokedex.error}
+          onRetry={pokedex.reload}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="favorites">
@@ -54,7 +67,7 @@ export default function Favorites({ favorites, onNavigateHome }) {
       {selected && (
         <PokemonDetails
           pokemon={selected}
-          allPokemon={data.pokemon}
+          allPokemon={allPokemon}
           onClose={() => setSelected(null)}
           onSelect={setSelected}
         />

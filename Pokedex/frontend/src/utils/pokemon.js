@@ -2,22 +2,60 @@
 // Mantidos aqui para que os componentes dos demais integrantes (lista, busca)
 // possam reaproveitar as mesmas funções na hora da integração.
 
+const SPRITES_BASE =
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
+
+// Último id de Kanto. Pokémon cadastrados pela API ganham ids acima disso e
+// não têm imagem própria (na PokéAPI esses ids são de outras gerações).
+export const LAST_KANTO_ID = 151
+
+// Imagem padrão (public/pokemon-placeholder.svg).
+export const FALLBACK_IMAGE = `${import.meta.env.BASE_URL}pokemon-placeholder.svg`
+
+function hasOfficialImage(id) {
+  return Number.isInteger(id) && id >= 1 && id <= LAST_KANTO_ID
+}
+
 /**
  * URL do sprite oficial do Pokémon na PokéAPI, obtido pelo id (1..151).
+ * Para ids fora desse intervalo devolve a imagem padrão.
  * @param {number} id
  * @returns {string}
  */
 export function getSpriteUrl(id) {
-  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
+  return hasOfficialImage(id) ? `${SPRITES_BASE}/${id}.png` : FALLBACK_IMAGE
 }
 
 /**
  * URL da arte oficial (maior resolução), usada no modal de detalhes.
+ * Para ids fora de 1..151 devolve a imagem padrão.
  * @param {number} id
  * @returns {string}
  */
 export function getArtworkUrl(id) {
-  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`
+  return hasOfficialImage(id)
+    ? `${SPRITES_BASE}/other/official-artwork/${id}.png`
+    : FALLBACK_IMAGE
+}
+
+/**
+ * Handler de onError para <img>: tenta `nextSrc` (se informado) e, se também
+ * falhar, troca pela imagem padrão. Nunca entra em loop.
+ * @param {Event} event
+ * @param {string} [nextSrc]
+ */
+export function handleImageError(event, nextSrc) {
+  const img = event.currentTarget
+  if (img.dataset.fallback === 'done') return
+
+  if (nextSrc && img.dataset.fallback !== 'next' && nextSrc !== FALLBACK_IMAGE) {
+    img.dataset.fallback = 'next'
+    img.src = nextSrc
+    return
+  }
+
+  img.dataset.fallback = 'done'
+  img.src = FALLBACK_IMAGE
 }
 
 // Cor associada a cada tipo, por nome (igual ao campo "name" do JSON).
