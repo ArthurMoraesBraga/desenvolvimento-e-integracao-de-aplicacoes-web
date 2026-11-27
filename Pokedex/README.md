@@ -174,11 +174,26 @@ dentro do treinador, como referência, sem copiar os Pokémon:
 
 ### Definindo `MONGODB_URI`
 
-O backend lê a conexão da variável de ambiente `MONGODB_URI`
-(`spring.data.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/pokedex}`).
-Sem ela, tenta um MongoDB local em `localhost:27017`.
+O backend lê a conexão da variável `MONGODB_URI`. O `application.properties`
+importa um arquivo `backend/.env` (não versionado) e usa o valor em
+`spring.data.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/pokedex}`.
+Sem a variável, tenta um MongoDB local em `localhost:27017`.
 
-Defina a variável no mesmo terminal em que vai rodar o backend.
+A conexão é criada por um bean `MongoClient` explícito
+(`config/MongoConfig.java`), construído direto da URI. Isso garante que a URI
+do Atlas seja sempre aplicada, sem depender da ordem da autoconfiguração.
+
+**Forma recomendada — `backend/.env`.** Crie o arquivo `backend/.env` (já está
+no `.gitignore`) com uma linha:
+
+```
+MONGODB_URI=mongodb+srv://USUARIO:SENHA@cluster0.xxxxx.mongodb.net/pokedex?retryWrites=true&w=majority
+```
+
+É só rodar o backend normalmente; ele lê o `.env` sozinho.
+
+**Alternativa — variável de ambiente no terminal.** Defina no mesmo terminal em
+que vai rodar o backend.
 
 Linux / macOS:
 

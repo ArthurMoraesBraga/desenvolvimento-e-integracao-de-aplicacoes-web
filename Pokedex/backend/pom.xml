@@ -14,7 +14,7 @@
 	<name>pokedex-api</name>
 	<description>Pokedex API (Spring Boot + MongoDB)</description>
 	<properties>
-		<java.version>25</java.version>
+		<java.version>21</java.version>
 	</properties>
 	<dependencies>
 		<!-- Web (Spring Boot 4 renamed spring-boot-starter-web to spring-boot-starter-webmvc) -->
